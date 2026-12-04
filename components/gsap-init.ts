@@ -95,16 +95,39 @@ export const playIfVisible = (self: ScrollTrigger) => {
 const SETTLE_MS = 140;
 const pending = new Set<() => void>();
 let settleTimer: ReturnType<typeof setTimeout> | undefined;
+let lastY = 0;
+
+/**
+ * "Has the scroll stopped" is answered by the scroll position, not by the
+ * absence of scroll events.
+ *
+ * The difference is the whole of iOS. A debounced scroll handler assumes
+ * events keep arriving for as long as the page is moving, which holds on a
+ * desktop wheel. On a phone the momentum scroll is run by the compositor and
+ * script can be frozen for the length of it, so the events stop while the page
+ * is still travelling: the debounce concludes "stopped" in mid-flight and
+ * plays whatever happens to be on screen as it flies past. That is the exact
+ * symptom the desktop fix did not cure.
+ *
+ * So the timer re-checks the position it started from, and only counts the
+ * page as still when it has not moved. If it has, it waits again, however the
+ * events behaved. Frozen script cannot fake a stationary scrollY.
+ */
+function tick() {
+  const y = window.scrollY;
+  if (y !== lastY) {
+    lastY = y;
+    settleTimer = setTimeout(tick, SETTLE_MS);
+    return;
+  }
+  settleTimer = undefined;
+  for (const check of [...pending]) check();
+}
 
 function onScroll() {
   if (settleTimer) clearTimeout(settleTimer);
-  /* Debounced rather than sampled: "has the scroll stopped" is exactly a
-     quiet period, and it needs no velocity arithmetic to answer. It also
-     covers momentum, which keeps firing scroll events as it decays, so the
-     quiet period only arrives once the page is genuinely still. */
-  settleTimer = setTimeout(() => {
-    for (const check of [...pending]) check();
-  }, SETTLE_MS);
+  lastY = window.scrollY;
+  settleTimer = setTimeout(tick, SETTLE_MS);
 }
 
 if (typeof window !== "undefined") {

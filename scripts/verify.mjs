@@ -468,6 +468,50 @@ await shot("home-mobile-dark", { width: 390, height: 844 });
 await shot("home-narrow-660", { width: 660, height: 1000 });
 await shot("home-narrow-768", { width: 768, height: 1000 });
 /*
+ * Reveals are gated on the reader having stopped, and `gsap.from()` parks its
+ * target until something plays it. So the invariant that matters is not "did
+ * it animate" but "is anything the reader can see still invisible". Flick hard,
+ * let it settle, then look. Phone width as well as desktop, because the gate
+ * depends on scroll behaviour and a phone scrolls differently.
+ */
+for (const [w, h] of [[1280, 900], [390, 844]]) {
+  const ctx = await browser.newContext({
+    viewport: { width: w, height: h },
+    colorScheme: "dark",
+  });
+  const page = await ctx.newPage();
+  for (const path of ["/", "/cv", "/writing"]) {
+    await page.goto(BASE + path, { waitUntil: "networkidle" });
+    await page.waitForTimeout(700);
+    await page.evaluate(async () => {
+      const step = () => new Promise((r) => requestAnimationFrame(r));
+      for (let i = 0; i < 24; i++) {
+        window.scrollBy(0, 650);
+        await step();
+      }
+    });
+    await page.waitForTimeout(2000);
+    const stuck = await page.evaluate(() => {
+      const out = [];
+      for (const el of document.querySelectorAll("h1,h2,h3,h4,p,li,article,[data-count]")) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.bottom <= 0 || r.top >= window.innerHeight) continue;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === "hidden" || cs.display === "none") continue;
+        if (parseFloat(cs.opacity) < 0.05) {
+          out.push(`${el.tagName.toLowerCase()} "${(el.textContent || "").trim().slice(0, 24)}"`);
+        }
+      }
+      return out;
+    });
+    if (stuck.length) {
+      note(`${path} @${w}: ${stuck.length} element(s) left invisible after a flick: ${stuck.slice(0, 3).join(", ")}`);
+    }
+  }
+  await ctx.close();
+}
+
+/*
  * Sideways scroll, asked as the contract asks it: not "is scrollWidth bigger",
  * but "can the reader actually get there". The two differ, which is how 50px
  * of real sideways scroll shipped at exactly 1024 while every shot above was
