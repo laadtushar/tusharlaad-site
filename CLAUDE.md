@@ -27,6 +27,13 @@ source, tool or coverage counts, no component names, no pipeline shapes from wor
 Amber figures belong to Tushar's own products and repos, or to claims about himself. When a
 number's owner is an employer, the number stays at work.
 
+**One recorded exception: the CV file.** `public/tushar-laad-cv.pdf` is the CV as Tushar
+writes it for employers, and it does name the tools and the scale behind the DoorFeed work,
+along with his phone number. He was shown exactly what it discloses and chose on 4 December
+2026 to publish it as it stands. The rule above still governs everything the site renders:
+`content.ts`, the pages, the JSON-LD. Do not lift the file's DoorFeed detail into them, and
+do not quietly re-cut the file either. It is a decision, not an oversight.
+
 **Verifiable numbers only.** Every figure on this site traces to the CV or a repo. No invented
 precision, no rounded-up vanity metrics.
 
