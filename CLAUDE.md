@@ -103,13 +103,22 @@ because moving is fashionable.
   than a blank one.
 - Every scroll reveal is `once: true`. A page that re-animates behind you is a page you
   cannot re-read.
-- **A reveal is for a reader who can see it.** Entrances are gated on visibility, not on
-  speed, through `playIfVisible` in `gsap-init`: if the trigger line is crossed while the
-  section is already off screen, the tween resolves instantly instead of playing to an empty
-  viewport and being spent there. Velocity is only a proxy for this and a poor one, because
-  an anchor jump, find-in-page and a restored scroll position all land the same way at no
-  speed at all. Scrubbed moments take `FAST` (`fastScrollEnd`) instead, because a scrub
-  cannot be skipped, only left owing catch-up that then runs after the scroll has stopped.
+- **A reveal plays once, the first time a reader has actually stopped in front of it.**
+  Entrances are built paused and gated by `revealWhenSeen` in `gsap-init`, never by a
+  ScrollTrigger that fires on a line being crossed. The condition is two things, and both are
+  needed: the element is intersecting, *and* the scroll has gone quiet. Visible alone is not
+  enough, because a flick does not jump over a section, it drags it through the viewport, so
+  every section is genuinely visible for about a frame. Measured: all nine spine bars drew
+  during a flick that ended four sections further down. Fling past now and nothing is spent;
+  come back and it plays, at reading pace, still exactly once. Focus resolves a reveal
+  outright rather than playing it, because a keyboard reader has already been taken there.
+  `.cv-reveal` is the CSS equivalent and resolves on `:focus-within` for the same reason.
+  Scrubbed moments take `FAST` (`fastScrollEnd`) instead, because a scrub cannot be skipped,
+  only left owing catch-up that then runs after the scroll has stopped.
+- **Nothing may be left at opacity 0.** `gsap.from()` parks its target until something plays
+  it, so every gate needs a way out: no IntersectionObserver, already on screen, becomes
+  visible later for any reason, or focus lands inside. A tween created in a reveal must end up
+  on the timeline that the gate plays, or it is parked forever.
 - The CSS stays. The load sequence, the concurrency spine, the provenance panels and the
   page transitions are zero bytes and must not be reimplemented in GSAP.
 - The hero is the one pinned moment. Content sections are scenes by framing only: they drift

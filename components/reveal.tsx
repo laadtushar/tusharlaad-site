@@ -5,7 +5,7 @@ import {
   EASE,
   FAST,
   gsap,
-  playIfVisible,
+  revealWhenSeen,
   SplitText,
   useGSAP,
   prefersReducedMotion,
@@ -25,8 +25,6 @@ import {
  * so an interrupted or failed animation degrades to the finished page rather
  * than a blank one.
  */
-
-const START = "top 88%";
 
 
 /** A group of rows that arrive in sequence as the group enters. */
@@ -49,19 +47,15 @@ export function RevealRows({
       const rows = gsap.utils.toArray<HTMLElement>(selector, ref.current);
       if (!rows.length) return;
 
-      gsap.from(rows, {
+      const tween = gsap.from(rows, {
         opacity: 0,
         y: 14,
         duration: 0.55,
         ease: EASE,
         stagger,
-        scrollTrigger: {
-          trigger: ref.current,
-          start: START,
-          once: true,
-          onEnter: playIfVisible,
-        },
+        paused: true,
       });
+      return revealWhenSeen(ref.current, tween);
     },
     { scope: ref },
   );
@@ -93,29 +87,14 @@ export function Reveal({
         y,
         duration: 0.6,
         ease: EASE,
-        scrollTrigger: {
-          trigger: ref.current,
-          start: START,
-          once: true,
-          onEnter: playIfVisible,
-        },
+        paused: true,
       });
-
-      /*
-       * Keyboard focus can land inside a block that has not revealed yet.
-       * Tabbing scrolls an element only just into view, which on some viewport
-       * heights leaves it below the `top 88%` line: the trigger never fires and
-       * the focused element sits at opacity 0 indefinitely. It happened to the
-       * last link on /writing at 900px tall, and it is latent in every reveal
-       * that ends up last at some height.
-       *
-       * Focus wins over the scroll position: finish the tween and let the
-       * reader see where they are.
-       */
-      const el = ref.current;
-      const onFocusIn = () => tween.progress(1).kill();
-      el.addEventListener("focusin", onFocusIn, { once: true });
-      return () => el.removeEventListener("focusin", onFocusIn);
+      /* Keyboard focus landing inside an unrevealed block is handled by
+         revealWhenSeen itself, which plays on focusin as well as on
+         intersection. It used to need its own listener here, because the
+         ScrollTrigger line could sit below a focused element at some viewport
+         heights and never fire. */
+      return revealWhenSeen(ref.current, tween);
     },
     { scope: ref },
   );
@@ -205,25 +184,20 @@ export function DrawSpines({
   useGSAP(
     () => {
       if (prefersReducedMotion() || !ref.current) return;
+      /* One paused timeline for both, so the whole spine is gated once rather
+         than the axis and the bars each racing their own gate. Anything
+         created here must end up on this timeline: a tween left off it would
+         never be played, and `from()` parks its target at scaleX 0. */
+      const tl = gsap.timeline({ paused: true });
+
       // The axis draws first: you cannot read a bar against a scale that is
       // not there yet.
       const axis = ref.current.querySelector(".axis-line");
       if (axis) {
-        gsap.from(axis, {
-          scaleX: 0,
-          duration: 0.8,
-          ease: EASE,
-          scrollTrigger: {
-            trigger: ref.current,
-            start: START,
-            once: true,
-            onEnter: playIfVisible,
-          },
-        });
+        tl.from(axis, { scaleX: 0, duration: 0.8, ease: EASE }, 0);
       }
 
       const bars = gsap.utils.toArray<HTMLElement>(".span__bar", ref.current);
-      if (!bars.length) return;
 
       // The delay comes from where the bar starts on the axis, not from its
       // position in the DOM. So the timeline plays chronologically, and the
@@ -232,18 +206,20 @@ export function DrawSpines({
       // than decorating it.
       const delayOf = (el: HTMLElement) => (parseFloat(el.style.left) || 0) / 100;
 
-      gsap.from(bars, {
-        scaleX: 0,
-        duration: 0.7,
-        ease: EASE,
-        delay: (i, el) => delayOf(el as HTMLElement) * 0.9,
-        scrollTrigger: {
-          trigger: ref.current,
-          start: START,
-          once: true,
-          onEnter: playIfVisible,
-        },
-      });
+      if (bars.length) {
+        tl.from(
+          bars,
+          {
+            scaleX: 0,
+            duration: 0.7,
+            ease: EASE,
+            delay: (i, el) => delayOf(el as HTMLElement) * 0.9,
+          },
+          0,
+        );
+      }
+
+      return revealWhenSeen(ref.current, tl);
     },
     { scope: ref },
   );

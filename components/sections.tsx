@@ -240,12 +240,21 @@ function ProductCell({
   return (
     <Tile
       as="article"
-      className={`product-cell flex flex-col gap-3 ${featured ? "gap-4 bg-panel-2 sm:col-span-3 sm:p-8" : ""}`}
+      /* min-w-0 on the cell itself, not only on the column inside it. A grid
+         track is sized from its items' min-content, so the featured cell
+         spanning three columns dragged the whole row's tracks wider than the
+         shell and put 50px of sideways scroll on the page at 1024. */
+      className={`product-cell flex min-w-0 flex-col gap-3 ${featured ? "gap-4 bg-panel-2 sm:col-span-3 sm:p-8" : ""}`}
     >
       {featured ? (
         <div className="grid items-center gap-5 lg:grid-cols-2 lg:gap-8">
           {media}
-          <div className="flex flex-col gap-3">{body}</div>
+          {/* min-w-0, and it is load-bearing. A grid track is min-content wide
+              by default, so the stack chips and the metric row refused to
+              shrink and pushed the cell 50px past the shell at exactly 1024,
+              which is 50px of sideways scroll on a page whose contract says
+              nothing is reachable sideways. */}
+          <div className="flex min-w-0 flex-col gap-3">{body}</div>
         </div>
       ) : (
         <>

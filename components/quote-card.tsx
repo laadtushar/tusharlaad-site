@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import type { Quote } from "@/lib/content";
 import {
   gsap,
-  playIfVisible,
+  revealWhenSeen,
   SplitText,
   useGSAP,
   prefersReducedMotion,
@@ -36,6 +36,9 @@ export function QuoteCard({ quote }: { quote: Quote }) {
       const body = q("[data-quote-body]")[0] as HTMLElement | undefined;
       if (!body) return;
 
+      let played = false;
+      const cleanups: (() => void)[] = [];
+
       SplitText.create(body, {
         type: "lines",
         mask: "lines",
@@ -48,13 +51,8 @@ export function QuoteCard({ quote }: { quote: Quote }) {
           // and the closing lines stayed masked permanently. A quote you
           // cannot finish reading is worse than one that simply arrives.
           const tl = gsap.timeline({
+            paused: true,
             defaults: { ease: "power3.out" },
-            scrollTrigger: {
-              trigger: ref.current,
-              start: "top 85%",
-              once: true,
-              onEnter: playIfVisible,
-            },
           });
 
           tl.from(q("[data-quote-mark]"), {
@@ -81,9 +79,25 @@ export function QuoteCard({ quote }: { quote: Quote }) {
               stagger: 0.07,
             }, 0.12);
 
+          /* autoSplit re-runs this on every resize and hands back a fresh
+             timeline, so the gate cannot simply be attached each time: a
+             reader who resizes would watch the quote animate again, which is
+             the one thing the once-only rule exists to prevent. Once it has
+             played, later splits land on the finished state. */
+          if (played) {
+            tl.progress(1);
+          } else {
+            tl.eventCallback("onStart", () => {
+              played = true;
+            });
+            cleanups.push(revealWhenSeen(ref.current as HTMLElement, tl));
+          }
+
           return tl;
         },
       });
+
+      return () => cleanups.forEach((fn) => fn());
     },
     { scope: ref },
   );

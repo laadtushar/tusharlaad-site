@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, playIfVisible, useGSAP, prefersReducedMotion } from "@/components/gsap-init";
+import { gsap, revealWhenSeen, useGSAP, prefersReducedMotion } from "@/components/gsap-init";
 
 /**
  * Every sourced figure counts up once, when it first scrolls into view.
@@ -26,6 +26,8 @@ export function CountUpAll() {
 
     const figures = gsap.utils.toArray<HTMLElement>("[data-count]");
 
+    const cleanups: (() => void)[] = [];
+
     for (const el of figures) {
       const final = el.getAttribute("data-count");
       if (!final) continue;
@@ -42,16 +44,11 @@ export function CountUpAll() {
       const decimals = numText.includes(".") ? numText.split(".")[1].length : 0;
       const counter = { v: 0 };
 
-      gsap.to(counter, {
+      const tween = gsap.to(counter, {
         v: target,
         duration: Math.min(1.5, 0.5 + Math.log10(target + 1) * 0.22),
         ease: "power2.out",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 92%",
-          once: true,
-          onEnter: playIfVisible,
-        },
+        paused: true,
         onUpdate() {
           const n = counter.v.toFixed(decimals);
           el.textContent =
@@ -66,7 +63,15 @@ export function CountUpAll() {
           el.textContent = final;
         },
       });
+
+      /* A figure that never counted still reads correctly, because the server
+         string is what is in the DOM until the tween's first onUpdate. So an
+         ungated figure degrades to the right number rather than to zero, and
+         the gate only decides whether the reader watches it arrive. */
+      cleanups.push(revealWhenSeen(el, tween));
     }
+
+    return () => cleanups.forEach((fn) => fn());
   });
 
   return null;

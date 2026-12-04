@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { FAST, gsap, playIfVisible, useGSAP, prefersReducedMotion } from "@/components/gsap-init";
+import { FAST, gsap, revealWhenSeen, useGSAP, prefersReducedMotion } from "@/components/gsap-init";
 
 /**
  * The portrait resolves like everything else here.
@@ -24,15 +24,8 @@ export function Portrait({ src, alt }: { src: string; alt: string }) {
       if (prefersReducedMotion() || !ref.current) return;
       const q = gsap.utils.selector(ref.current);
 
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: ref.current,
-            start: "top 90%",
-            once: true,
-            onEnter: playIfVisible,
-          },
-        })
+      const intro = gsap
+        .timeline({ paused: true })
         .from(q("[data-portrait-img]"), {
           autoAlpha: 0,
           filter: "blur(14px) saturate(0)",
@@ -52,6 +45,8 @@ export function Portrait({ src, alt }: { src: string; alt: string }) {
           "-=0.7",
         );
 
+      const stopWatching = revealWhenSeen(ref.current, intro);
+
       // Sits inside the page: a slow parallax, and a touch of counter-drift on
       // the corner marks so the frame feels a layer in front.
       gsap.fromTo(
@@ -69,6 +64,8 @@ export function Portrait({ src, alt }: { src: string; alt: string }) {
           },
         },
       );
+
+      return stopWatching;
     },
     { scope: ref },
   );

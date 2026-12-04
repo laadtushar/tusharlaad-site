@@ -467,6 +467,44 @@ await shot("home-mobile-dark", { width: 390, height: 844 });
  */
 await shot("home-narrow-660", { width: 660, height: 1000 });
 await shot("home-narrow-768", { width: 768, height: 1000 });
+/*
+ * Sideways scroll, asked as the contract asks it: not "is scrollWidth bigger",
+ * but "can the reader actually get there". The two differ, which is how 50px
+ * of real sideways scroll shipped at exactly 1024 while every shot above was
+ * clean. The cause was two provenance panels nobody had opened: hidden, so no
+ * screenshot showed them, and `visibility: hidden` still occupies layout.
+ *
+ * Breakpoint edges, because that is where it happened. The widths are the
+ * Tailwind boundaries themselves, where a layout changes shape, plus one
+ * either side of the shell's max width.
+ */
+{
+  const ctx = await browser.newContext({ colorScheme: "dark" });
+  const page = await ctx.newPage();
+  for (const width of [320, 390, 640, 768, 1024, 1180, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/cv", "/writing", "/work/treacle"]) {
+      await page.goto(BASE + path, { waitUntil: "networkidle" });
+      // Walk the page so lazy content and anything scroll-dependent is laid out.
+      await page.evaluate(async () => {
+        const h = document.documentElement.scrollHeight;
+        for (let y = 0; y < h; y += 600) {
+          window.scrollTo(0, y);
+          await new Promise((r) => requestAnimationFrame(r));
+        }
+      });
+      const x = await page.evaluate(() => {
+        window.scrollTo(400, 0);
+        const got = window.scrollX;
+        window.scrollTo(0, 0);
+        return got;
+      });
+      if (x > 0) note(`${path} @${width}: ${x}px of sideways scroll is reachable`);
+    }
+  }
+  await ctx.close();
+}
+
 await shot("work-treacle", { width: 1440, height: 1000, path: "/work/treacle" });
 await shot("cv-screen", { width: 1440, height: 1000, path: "/cv" });
 await shot("cv-print", { width: 1000, height: 1400, path: "/cv", scheme: "light", media: { media: "print" } });
