@@ -7,13 +7,11 @@ import {
   features,
   lab,
   ledger,
-  productBySlug,
   products,
   profile,
   publication,
   quotes,
   roles,
-  stack,
   story,
   type Product,
   type Role,
@@ -35,10 +33,6 @@ const HeroField = dynamic(() => import("./hero-field"));
 /* ---------------------------------------------------------------- console */
 
 export function Console() {
-  /* The delivery figure belongs to the case study, not to this tile. Read it
-     from there so the two can never drift, and so it carries its source like
-     every other amber number on the site. */
-  const shipped = productBySlug("doorfeed-regulatory-data")?.metrics?.[0];
   return (
     <Shell>
       <ConsoleIntro>
@@ -106,38 +100,6 @@ export function Console() {
           </ul>
         </Tile>
       </HeroStory>
-      <Grid className="mt-px border border-rule lg:grid-cols-3">
-        <Tile data-intro="tile" className="flex flex-col gap-2 bg-panel-2">
-          <Label>Now</Label>
-          <p className="text-sm leading-relaxed text-ink-2">
-            <span className="font-mono text-[0.8rem] text-amber">
-              {profile.now.date}.
-            </span>{" "}
-            {profile.now.body}
-          </p>
-        </Tile>
-
-        <Tile data-intro="tile" className="flex flex-col gap-2 bg-panel-2">
-          <Label>Shipped</Label>
-          <p className="text-sm leading-relaxed text-ink-2">
-            A regulatory data service from empty repo to production in{" "}
-            {shipped ? (
-              <Figure
-                value={shipped.value}
-                source={shipped.source}
-                label={shipped.label}
-              />
-            ) : null}{" "}
-            days. The agent platform under a property analyst. A dating app
-            shipped alone, live on the Play Store.
-          </p>
-        </Tile>
-
-        <Tile data-intro="tile" className="flex flex-col gap-3 bg-panel-2">
-          <Label>Stack</Label>
-          <Chips items={stack} />
-        </Tile>
-      </Grid>
       </ConsoleIntro>
       <CountUpAll />
     </Shell>
@@ -149,41 +111,56 @@ export function Console() {
 function ProductCell({
   product,
   featured = false,
+  headingAs: HeadingTag = "h3",
 }: {
   product: Product;
   featured?: boolean;
+  headingAs?: "h3" | "h4";
 }) {
-  return (
-    <Tile
-      as="article"
-      className={`product-cell flex flex-col gap-3 ${featured ? "gap-4 bg-panel-2 sm:col-span-3 sm:p-8" : ""}`}
+  /*
+   * A featured cell spans the full shell, so a full-bleed 16:10 image on it
+   * was around 700px tall: the screenshot pushed the copy a screen away from
+   * the product it describes, and the section paid for it twice over. Side by
+   * side from lg, the same image sits in half the width at half the height,
+   * beside the text rather than above it, and asks the optimiser for 560px
+   * instead of 1120. Below lg it stacks, because two columns at phone width
+   * is two unreadable columns.
+   */
+  const media = product.image ? (
+    <div
+      className={
+        featured
+          ? "enter-wipe relative aspect-[16/10] overflow-hidden border border-rule"
+          : "enter-wipe relative -mx-5 -mt-5 mb-1 aspect-[16/10] overflow-hidden border-b border-rule sm:-mx-6 sm:-mt-6"
+      }
     >
-      {product.image ? (
-        <div className="enter-wipe relative -mx-5 -mt-5 mb-1 aspect-[16/10] overflow-hidden border-b border-rule sm:-mx-6 sm:-mt-6">
-          <Image
-            src={product.image.src}
-            alt={product.image.alt}
-            fill
-            /* The featured cell spans all three columns inside a 1180px shell;
-               the rest are a third of it. Asking for 50vw everywhere fetched
-               roughly four times the pixels a small cell can show. */
-            sizes={
-              featured
-                ? "(max-width: 640px) 100vw, 1120px"
-                : "(max-width: 640px) 100vw, 380px"
-            }
-            className="object-cover"
-          />
-        </div>
-      ) : null}
+      <Image
+        src={product.image.src}
+        alt={product.image.alt}
+        fill
+        /* The featured cell spans all three columns inside a 1180px shell, and
+           takes half of that again from lg; the rest are a third of it. Asking
+           for 50vw everywhere fetched roughly four times the pixels a small
+           cell can show. */
+        sizes={
+          featured
+            ? "(max-width: 1024px) 100vw, 560px"
+            : "(max-width: 640px) 100vw, 380px"
+        }
+        className="object-cover"
+      />
+    </div>
+  ) : null;
 
+  const body = (
+    <>
       <div className="flex flex-wrap items-center gap-2">
-        <h3
+        <HeadingTag
           className={`font-semibold tracking-[-0.025em] ${featured ? "text-2xl" : "text-lg"}`}
           style={{ viewTransitionName: `title-${product.slug}` }}
         >
           {product.name}
-        </h3>
+        </HeadingTag>
         <StatusTag status={product.status} />
       </div>
 
@@ -257,6 +234,25 @@ function ProductCell({
           </li>
         ) : null}
       </ul>
+    </>
+  );
+
+  return (
+    <Tile
+      as="article"
+      className={`product-cell flex flex-col gap-3 ${featured ? "gap-4 bg-panel-2 sm:col-span-3 sm:p-8" : ""}`}
+    >
+      {featured ? (
+        <div className="grid items-center gap-5 lg:grid-cols-2 lg:gap-8">
+          {media}
+          <div className="flex flex-col gap-3">{body}</div>
+        </div>
+      ) : (
+        <>
+          {media}
+          {body}
+        </>
+      )}
     </Tile>
   );
 }
@@ -270,31 +266,44 @@ export function Lab() {
     <Shell>
       <SceneSection>
       <section id="work" className="pt-16 sm:pt-24">
+        {/* Showcase names the section, and the two groups under it drop to h3
+            so the outline still describes the page: one showcase, holding the
+            lab and Treacle, each holding its products. */}
+        <div className="flex flex-col gap-3 pb-10">
+          <RevealHeading><Heading>Showcase</Heading></RevealHeading>
+          <p className="measure text-[0.95rem] leading-relaxed text-ink-2">
+            The products I have built and shipped, and what each one is for.
+          </p>
+        </div>
         <div className="flex flex-col gap-3 pb-6">
-          <RevealHeading><Heading>{lab.name}</Heading></RevealHeading>
+          <RevealHeading>
+            <Heading as="h3" size="sub">{lab.name}</Heading>
+          </RevealHeading>
           <p className="measure text-[0.95rem] leading-relaxed text-ink-2">
             {lab.blurb}{" "}
             <ExternalLink href={lab.url}>{lab.domain}</ExternalLink>
           </p>
         </div>
         <RevealRows selector=".product-cell"><Grid className="border border-rule sm:grid-cols-3">
-          <ProductCell product={lead} featured />
+          <ProductCell product={lead} featured headingAs="h4" />
           {rest.map((p) => (
-            <ProductCell key={p.slug} product={p} />
+            <ProductCell key={p.slug} product={p} headingAs="h4" />
           ))}
         </Grid></RevealRows>
 
         {treacle ? (
           <div className="pt-14">
             <div className="flex flex-col gap-3 pb-6">
-              <RevealHeading><Heading>Treacle</Heading></RevealHeading>
+              <RevealHeading>
+                <Heading as="h3" size="sub">Treacle</Heading>
+              </RevealHeading>
               <p className="measure text-[0.95rem] leading-relaxed text-ink-2">
                 A separate company, not part of the lab. I joined as founding
                 engineer and shipped the product alone.
               </p>
             </div>
             <RevealRows selector=".product-cell"><Grid className="border border-rule">
-              <ProductCell product={treacle} featured />
+              <ProductCell product={treacle} featured headingAs="h4" />
             </Grid></RevealRows>
           </div>
         ) : null}

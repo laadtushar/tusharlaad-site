@@ -62,19 +62,32 @@ export function Label({
   );
 }
 
+/**
+ * `as` exists so a section that gained a heading above it can demote the
+ * headings under it without changing how they look. Level is the document
+ * outline, which a screen reader navigates by; size is a separate decision.
+ */
 export function Heading({
   children,
   className = "",
+  as: As = "h2",
+  size = "section",
 }: {
   children: ReactNode;
   className?: string;
+  as?: "h2" | "h3";
+  size?: "section" | "sub";
 }) {
+  const scale =
+    size === "sub"
+      ? "text-xl font-semibold sm:text-2xl"
+      : "text-2xl font-semibold sm:text-3xl";
   return (
-    <h2
-      className={`text-balance text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-3xl ${className}`}
+    <As
+      className={`text-balance leading-tight tracking-[-0.03em] ${scale} ${className}`}
     >
       {children}
-    </h2>
+    </As>
   );
 }
 
