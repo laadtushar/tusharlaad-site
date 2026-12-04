@@ -219,7 +219,7 @@ export const story = {
         {
           value: "4",
           label: "products live",
-          source: "memrylab.com, xpenselab.com, hyredlab.com and edytlab.com all answered on 10 October 2026.",
+          source: "memrylab.com, xpenselab.com, hyredlab.com and edytlab.com all answered on 4 December 2026.",
         },
       ],
     },
@@ -415,7 +415,7 @@ export const products: Product[] = [
     repo: "https://github.com/laadtushar/xpenselab",
     stack: ["Next.js 16", "Firebase", "Genkit", "Gemini", "Stripe"],
     metrics: [
-      { value: "335", label: "commits", source: "Commits on the main branch of laadtushar/xpenselab, counted 10 October 2026." },
+      { value: "336", label: "commits", source: "Commits on the main branch of laadtushar/xpenselab, counted 4 December 2026." },
     ],
     caseStudy: {
       problem:
