@@ -3,7 +3,13 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import type { Quote } from "@/lib/content";
-import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/components/gsap-init";
+import {
+  gsap,
+  playIfVisible,
+  SplitText,
+  useGSAP,
+  prefersReducedMotion,
+} from "@/components/gsap-init";
 
 /**
  * A testimonial that arrives rather than appears.
@@ -47,6 +53,7 @@ export function QuoteCard({ quote }: { quote: Quote }) {
               trigger: ref.current,
               start: "top 85%",
               once: true,
+              onEnter: playIfVisible,
             },
           });
 

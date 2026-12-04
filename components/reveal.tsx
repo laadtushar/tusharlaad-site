@@ -1,7 +1,15 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { EASE, gsap, SplitText, useGSAP, prefersReducedMotion } from "@/components/gsap-init";
+import {
+  EASE,
+  FAST,
+  gsap,
+  playIfVisible,
+  SplitText,
+  useGSAP,
+  prefersReducedMotion,
+} from "@/components/gsap-init";
 
 /**
  * The site's scroll vocabulary. Three shapes, used everywhere, so the page
@@ -19,6 +27,7 @@ import { EASE, gsap, SplitText, useGSAP, prefersReducedMotion } from "@/componen
  */
 
 const START = "top 88%";
+
 
 /** A group of rows that arrive in sequence as the group enters. */
 export function RevealRows({
@@ -46,7 +55,12 @@ export function RevealRows({
         duration: 0.55,
         ease: EASE,
         stagger,
-        scrollTrigger: { trigger: ref.current, start: START, once: true },
+        scrollTrigger: {
+          trigger: ref.current,
+          start: START,
+          once: true,
+          onEnter: playIfVisible,
+        },
       });
     },
     { scope: ref },
@@ -79,7 +93,12 @@ export function Reveal({
         y,
         duration: 0.6,
         ease: EASE,
-        scrollTrigger: { trigger: ref.current, start: START, once: true },
+        scrollTrigger: {
+          trigger: ref.current,
+          start: START,
+          once: true,
+          onEnter: playIfVisible,
+        },
       });
 
       /*
@@ -151,6 +170,7 @@ export function RevealHeading({
               start: "top 94%",
               end: "top 58%",
               scrub: 1,
+              ...FAST,
             },
           });
         },
@@ -193,7 +213,12 @@ export function DrawSpines({
           scaleX: 0,
           duration: 0.8,
           ease: EASE,
-          scrollTrigger: { trigger: ref.current, start: START, once: true },
+          scrollTrigger: {
+            trigger: ref.current,
+            start: START,
+            once: true,
+            onEnter: playIfVisible,
+          },
         });
       }
 
@@ -212,7 +237,12 @@ export function DrawSpines({
         duration: 0.7,
         ease: EASE,
         delay: (i, el) => delayOf(el as HTMLElement) * 0.9,
-        scrollTrigger: { trigger: ref.current, start: START, once: true },
+        scrollTrigger: {
+          trigger: ref.current,
+          start: START,
+          once: true,
+          onEnter: playIfVisible,
+        },
       });
     },
     { scope: ref },
@@ -254,6 +284,7 @@ export function SceneSection({
             start: "top bottom",
             end: "top 55%",
             scrub: 0.8,
+            ...FAST,
           },
         });
         gsap.to(ref.current, {
@@ -266,6 +297,7 @@ export function SceneSection({
             start: "bottom 32%",
             end: "bottom top",
             scrub: 0.8,
+            ...FAST,
           },
         });
       });

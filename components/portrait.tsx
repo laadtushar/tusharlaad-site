@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, useGSAP, prefersReducedMotion } from "@/components/gsap-init";
+import { FAST, gsap, playIfVisible, useGSAP, prefersReducedMotion } from "@/components/gsap-init";
 
 /**
  * The portrait resolves like everything else here.
@@ -26,7 +26,12 @@ export function Portrait({ src, alt }: { src: string; alt: string }) {
 
       gsap
         .timeline({
-          scrollTrigger: { trigger: ref.current, start: "top 90%", once: true },
+          scrollTrigger: {
+            trigger: ref.current,
+            start: "top 90%",
+            once: true,
+            onEnter: playIfVisible,
+          },
         })
         .from(q("[data-portrait-img]"), {
           autoAlpha: 0,
@@ -55,7 +60,13 @@ export function Portrait({ src, alt }: { src: string; alt: string }) {
         {
           yPercent: 4,
           ease: "none",
-          scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: 1 },
+          scrollTrigger: {
+            trigger: ref.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 1,
+            ...FAST,
+          },
         },
       );
     },

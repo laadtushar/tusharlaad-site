@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP, prefersReducedMotion } from "@/components/gsap-init";
+import { gsap, playIfVisible, useGSAP, prefersReducedMotion } from "@/components/gsap-init";
 
 /**
  * Every sourced figure counts up once, when it first scrolls into view.
@@ -46,7 +46,12 @@ export function CountUpAll() {
         v: target,
         duration: Math.min(1.5, 0.5 + Math.log10(target + 1) * 0.22),
         ease: "power2.out",
-        scrollTrigger: { trigger: el, start: "top 92%", once: true },
+        scrollTrigger: {
+          trigger: el,
+          start: "top 92%",
+          once: true,
+          onEnter: playIfVisible,
+        },
         onUpdate() {
           const n = counter.v.toFixed(decimals);
           el.textContent =

@@ -96,6 +96,13 @@ because moving is fashionable.
   than a blank one.
 - Every scroll reveal is `once: true`. A page that re-animates behind you is a page you
   cannot re-read.
+- **A reveal is for a reader who can see it.** Entrances are gated on visibility, not on
+  speed, through `playIfVisible` in `gsap-init`: if the trigger line is crossed while the
+  section is already off screen, the tween resolves instantly instead of playing to an empty
+  viewport and being spent there. Velocity is only a proxy for this and a poor one, because
+  an anchor jump, find-in-page and a restored scroll position all land the same way at no
+  speed at all. Scrubbed moments take `FAST` (`fastScrollEnd`) instead, because a scrub
+  cannot be skipped, only left owing catch-up that then runs after the scroll has stopped.
 - The CSS stays. The load sequence, the concurrency spine, the provenance panels and the
   page transitions are zero bytes and must not be reimplemented in GSAP.
 - The hero is the one pinned moment. Content sections are scenes by framing only: they drift
