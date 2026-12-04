@@ -347,22 +347,22 @@ export const products: Product[] = [
     url: familyUrl("edytlab"),
     metaTitle: "edytlab: describe an audio edit in English and it renders",
     metaDescription:
-      "Case study of edytlab, a free, open-source desktop audio editor where an AI agent plans edits across 93 tools and a Rust engine renders them locally.",
+      "Case study of edytlab, a free, open-source desktop audio editor where an AI agent plans edits across 115 tools and a Rust engine renders them locally.",
     repo: "https://github.com/laadtushar/edytlab",
     stack: ["Rust", "Tauri 2", "React 19", "symphonia", "rubato", "Ollama"],
     metrics: [
-      { value: "451", label: "commits", source: "Commits on the main branch of laadtushar/edytlab, counted 10 October 2026." },
-      { value: "93", label: "tools the agent can call", source: "The count in docs/tools-reference.md, generated from the tool registry. The agent plans a sequence over them; session state lives in a branchable graph." },
+      { value: "841", label: "commits", source: "Commits on the main branch of laadtushar/edytlab, counted 4 December 2026." },
+      { value: "115", label: "tools the agent can call", source: "The count in docs/tools-reference.md of 4 December 2026, generated from the tool registry, so it cannot disagree with what the agent can call. The agent plans a sequence over them; session state lives in a branchable graph." },
     ],
     caseStudy: {
       problem:
         "Audio editing has a vocabulary problem. You can hear the edit you want long before you can find the six menu operations that produce it, and that gap is where most people give up.",
       approach:
-        "A conversational layer over a modular Rust DSP engine. 93 deterministic tools are exposed to the agent, which plans a sequence, and session state lives in a branchable DAG so any plan can be undone or compared against an alternative.",
+        "A conversational layer over a modular Rust DSP engine. 115 deterministic tools are exposed to the agent, which plans a sequence, and session state lives in a branchable DAG so any plan can be undone or compared against an alternative.",
       hard:
-        "Keeping it local. Decode, routing, effects, resampling and IO are all pure Rust, with the time and pitch work on a phase vocoder written in-house, so the only thing that leaves the machine is the language model request. Stem separation with Demucs and transcription with Whisper are wired in as tools, but their model inference has not shipped yet.",
+        "Keeping it local. Decode, routing, effects, resampling and IO are all pure Rust, with the time and pitch work on a phase vocoder written in-house, so the only thing that leaves the machine is the language model request. Stem separation and transcription run on the machine too, which is what makes word-level editing of speech possible without uploading the audio.",
       outcome:
-        "Free and open source under the MIT licence, with installers for macOS, Windows and Linux. The latest release is v0.4.0, of 9 October 2026, and the installers are unsigned, so macOS and Windows warn on first launch. Branchable session graphs, A/B comparison and switching between six model providers all work.",
+        "Free and open source under the MIT licence, with installers for macOS, Windows and Linux. The latest build is v0.9.4-dev.722, of 16 November 2026, published as an unsigned pre-release, so macOS and Windows warn on first launch. Branchable session graphs, A/B comparison and switching between six model providers all work.",
     },
   },
   {

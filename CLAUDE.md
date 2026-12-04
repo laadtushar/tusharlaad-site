@@ -120,10 +120,13 @@ because moving is fashionable.
 ## Verify before you push
 
 ```bash
-npm i -D playwright        # deliberately not a dependency, so it never runs in a deploy build
+npm i --no-save playwright # deliberately not a dependency, so it never runs in a deploy build
 npm run build && npm start &
 npm run verify
 ```
+
+`verify.mjs` launches the Chromium the container exposes at `/opt/pw-browsers/chromium`; set
+`CHROMIUM_PATH` to point it elsewhere, and `VERIFY_OUT` to move the screenshots off `/tmp`.
 
 `scripts/verify.mjs` drives real Chromium and checks WCAG AA contrast on every text node, horizontal
 overflow at desktop and mobile, heading structure, alt text, link accessible names, focus visibility,
