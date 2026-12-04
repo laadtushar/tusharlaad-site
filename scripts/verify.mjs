@@ -1,11 +1,17 @@
 import { chromium } from "playwright";
 
 const BASE = "http://localhost:3000";
-const OUT = "/tmp/claude-0/-home-user-tusharlaad-site/be5df31a-dc5a-5229-a729-628f250d1b0a/scratchpad/shots";
+/* Both of these are container-specific, so neither is hard-coded to one
+   session: an agent container pins its own Chromium build under a versioned
+   directory and exposes the current one as /opt/pw-browsers/chromium, and a
+   scratchpad path from a previous container does not exist in this one. */
+const OUT = process.env.VERIFY_OUT ?? "/tmp/verify-shots";
 const fails = [];
 const note = (m) => fails.push(m);
 
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/chrome" });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH ?? "/opt/pw-browsers/chromium",
+});
 
 async function shot(name, { width, height, scheme = "dark", path = "/", media }) {
   const ctx = await browser.newContext({

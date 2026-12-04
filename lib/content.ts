@@ -99,7 +99,7 @@ export const profile = {
   /** His own framing, and the best line on the whole profile. */
   headline: "Data engineer at DoorFeed. Your friendly neighbourhood 0-to-1 engineer.",
   subhead:
-    "I take systems from an empty repository to production. Regulatory data, agent platforms and the backends under them by day; a four-product software lab the rest of the time.",
+    "I take systems from an empty repository to production, alone or in a small team. Four years across data pipelines, multi-tenant platforms and LLM applications; a four-product software lab the rest of the time.",
   location: "London, UK",
   portrait: {
     src: "/portrait.jpg",
@@ -138,10 +138,21 @@ export const profile = {
     "https://tusharlaad.medium.com",
   ],
   now: {
-    date: "August 2026",
+    date: "December 2026",
     body:
       "Building the agent platform and regulatory data service at DoorFeed. Shipping edytlab, a conversational audio editor in Rust, on the side.",
   },
+};
+
+/**
+ * The CV as a file, for anyone who wants the document rather than the page.
+ * `/cv` is generated from this object and is therefore never out of date; this
+ * PDF is a dated artefact, so it carries the date it was written. When a newer
+ * draft replaces it, change `version` in the same commit as the file.
+ */
+export const cvPdf = {
+  href: "/tushar-laad-cv.pdf",
+  version: "December 2026",
 };
 
 export const stack = [
@@ -486,7 +497,8 @@ export const roles: Role[] = [
     to: "Mar 2026",
     location: "Gateshead, on-site",
     kind: "founding",
-    summary: "Architected the data platform and led the team building on it.",
+    summary:
+      "Architected the data platform and led the team building on it. Part-time to August 2024, then full-time.",
     points: [
       "Architected a 7-layer composable data system with cross-app interoperability, type safety and versioning, and designed cell-based multi-tenancy using row-level security with dedicated cells for enterprise tenants.",
       "Reached sub-millisecond latency through 3-tier caching across Caffeine, Redis and PostgreSQL.",
@@ -504,9 +516,10 @@ export const roles: Role[] = [
     to: "Jun 2024",
     location: "Newcastle upon Tyne",
     kind: "engineering",
-    summary: "Brought generative AI into a cosmetic science platform.",
+    summary:
+      "A three-month internship bringing generative AI into a cosmetic science platform.",
     points: [
-      "Integrated GPT-4o and spaCy for ingredient analysis with sentiment scoring and trend forecasting across 30,000 European Commission regulatory data points.",
+      "Integrated GPT-4o and spaCy for ingredient analysis with sentiment scoring and trend forecasting across more than 30,000 European Commission regulatory data points.",
       "Prototyped a vision assistant for personalised skincare recommendations, deployed through FastAPI and Docker.",
       "Built interactive 3D molecular rendering in React and Three.js.",
     ],
@@ -519,14 +532,14 @@ export const roles: Role[] = [
     location: "Pune, remote",
     kind: "engineering",
     summary:
-      "Started on WordPress builds, moved onto the data team, ended up owning the enrichment product and the APIs on top of it.",
+      "Started on WordPress builds, moved onto the data team, ended up owning the enrichment product and the APIs on top of it. Part-time to June 2023, then full-time.",
     points: [
       "Owned the Data Enrichment API product on FastAPI, MSSQL, NGINX and Docker over EC2, and built the PySpark ETL behind it for business intelligence datasets serving B2B customers.",
       "Migrated technographics labeling to Python and PySpark, making processing 400 percent faster and 50 percent more accurate.",
       "Designed and deployed REST APIs that increased data enrichment capacity by 60 percent.",
       "Implemented NLP-based keyword extraction for a 20 percent improvement in enrichment rate.",
       "Wrote SQL stored procedures that reorganised platform data and lifted client interaction by 20 percent.",
-      "Cut deployment time by 80 percent and built the Looker Studio dashboards behind stakeholder reporting.",
+      "Cut deployment time by 80 percent, and built the Looker Studio dashboards, AppSmith internal tools and lead-qualifier script behind stakeholder reporting.",
     ],
   },
   {
@@ -538,6 +551,19 @@ export const roles: Role[] = [
     kind: "earlier",
     summary: "A short internship on a PHP full-stack codebase.",
     points: ["PHP and full-stack development."],
+  },
+  {
+    org: "Newcastle University",
+    title: "Student Ambassador",
+    from: "Nov 2023",
+    to: "Jun 2024",
+    location: "Newcastle upon Tyne",
+    kind: "earlier",
+    concurrent: true,
+    summary: "A university role held alongside the MSc.",
+    points: [
+      "Represented the university to prospective and incoming students.",
+    ],
   },
   {
     org: "Build My Site",
@@ -561,7 +587,7 @@ export const education: Study[] = [
     award: "MSc Advanced Computer Science",
     from: "Sep 2023",
     to: "Aug 2024",
-    grade: "Distinction",
+    grade: "Distinction, 71.6 percent",
     detail:
       "Information security and cryptography, secure software development, system security, engineering for AI, cloud computing. Dissertation on LLM-driven identification of job intent, technologies and teams.",
     since: {
@@ -574,13 +600,13 @@ export const education: Study[] = [
     },
   },
   {
-    org: "Symbiosis Institute of Computer Studies and Research",
-    award: "BCA Computer Science",
+    org: "Symbiosis International University",
+    award: "Bachelor of Computer Application",
     from: "Jun 2020",
     to: "Jun 2023",
-    grade: "7.68 GPA",
+    grade: "7.68 of 10 GPA",
     detail:
-      "Vice President of the student council and cultural club. Orator's club, college magazine.",
+      "Vice President of the student council from August 2021 to September 2022, and of the cultural club. Orator's club, college magazine.",
   },
 ];
 
@@ -675,6 +701,13 @@ export const ledger: LedgerEntry[] = [
     stack: "Vite, Firebase, WebCrypto",
     href: "https://github.com/laadtushar/end-to-end-encrypted-chat-app",
     status: "shipped",
+  },
+  {
+    name: "llm-job-intent-classifier",
+    year: "2024",
+    note: "The MSc dissertation. Labels job descriptions with intent, required technologies and team shape; compares LLaMA 3 against GPT-4o and fine-tunes OpenAI models on the task.",
+    stack: "Python, LLaMA 3, GPT-4o",
+    href: "https://github.com/laadtushar/LLM-Driven-Identification-of-Job-Intent-Technologies-and-Teams",
   },
   {
     name: "spark-streaming-job-market",

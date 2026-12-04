@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
+  cvPdf,
   education,
   features,
   lab,
@@ -82,6 +83,15 @@ export function Console() {
               >
                 Read the CV
               </Link>
+            </li>
+            <li data-intro="link">
+              <a
+                href={cvPdf.href}
+                download
+                className="inline-block border border-rule-2 px-2.5 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.09em] text-ink-2 no-underline transition-colors hover:border-amber hover:text-amber"
+              >
+                Download CV
+              </a>
             </li>
             {profile.links.map((l) => (
               <li key={l.href} data-intro="link">

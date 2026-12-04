@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  cvPdf,
   education,
   products,
   profile,
@@ -33,8 +34,21 @@ export default function CvPage() {
           Back to the site
         </Link>
         <p className="measure pt-3 text-sm text-ink-3">
-          Print this page to save it as a PDF. It is generated from the same
-          source as the homepage, so it is never out of date.
+          This page is generated from the same source as the homepage, so it is
+          never out of date. Print it to save it as a PDF, or take the written
+          document below.
+        </p>
+        {/* The page is generated and therefore current; the file is a dated
+            artefact, so the link says which draft it serves rather than
+            implying the two are the same thing. */}
+        <p className="pt-3">
+          <a
+            href={cvPdf.href}
+            download
+            className="inline-block border border-amber px-2.5 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.09em] text-amber no-underline transition-colors hover:bg-amber hover:text-ground"
+          >
+            Download CV ({cvPdf.version} PDF)
+          </a>
         </p>
       </div>
 
