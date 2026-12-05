@@ -26,7 +26,13 @@ import {
  * which matters more here than anywhere else on the site: this is someone
  * else's testimony, quoted.
  */
-export function QuoteCard({ quote }: { quote: Quote }) {
+export function QuoteCard({
+  quote,
+  wide = false,
+}: {
+  quote: Quote;
+  wide?: boolean;
+}) {
   const ref = useRef<HTMLLIElement>(null);
 
   useGSAP(
@@ -105,7 +111,16 @@ export function QuoteCard({ quote }: { quote: Quote }) {
   return (
     <li
       ref={ref}
-      className="quote group relative grid gap-x-8 gap-y-3 border-b border-rule py-7 sm:grid-cols-[14rem_1fr]"
+      /* The grid draws the hairlines now, so the card carries a panel and its
+         padding instead of its own bottom rule. A wide card keeps the person
+         beside the quote; a narrow one stacks them, because a 14rem column
+         inside a half-width cell leaves the quote about twelve characters
+         wide. */
+      className={`quote group relative flex flex-col gap-3 bg-panel p-5 sm:p-6 ${
+        wide
+          ? "lg:col-span-2 lg:grid lg:grid-cols-[14rem_1fr] lg:gap-x-8"
+          : ""
+      }`}
     >
       {/* Draws down the left edge on hover: the row answers the pointer. */}
       <span
@@ -127,7 +142,11 @@ export function QuoteCard({ quote }: { quote: Quote }) {
         </span>
       </div>
 
-      <div className="relative">
+      {/* The mark is pulled 20px above the quote, which in the stacked card
+          lands it on the date line directly above. Matching top padding gives
+          it back the room it takes. The wide card still has the person in a
+          column of their own, so nothing is above the quote to collide with. */}
+      <div className={`relative pt-5 ${wide ? "lg:pt-0" : ""}`}>
         <span
           data-quote-mark
           aria-hidden

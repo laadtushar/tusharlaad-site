@@ -330,9 +330,18 @@ export function Quotes() {
       <SceneSection>
       <section className="pt-16 sm:pt-24">
         <RevealHeading><Heading className="pb-6">What people I worked with said</Heading></RevealHeading>
-        <ul className="quotes border-t border-rule">
-          {quotes.map((q) => (
-            <QuoteCard key={q.name} quote={q} />
+        {/* Two columns, because five full-width rows ran most of a screen
+            each and the section was longer than the work it supports.
+            The lead spans both when the count is odd, so the grid still
+            fills exactly rather than leaving a hole in the last row. Add a
+            sixth quote and nothing spans; the arithmetic keeps itself. */}
+        <ul className="quotes grid gap-px border border-rule bg-rule lg:grid-cols-2">
+          {quotes.map((q, i) => (
+            <QuoteCard
+              key={q.name}
+              quote={q}
+              wide={i === 0 && quotes.length % 2 === 1}
+            />
           ))}
         </ul>
       </section>
